@@ -16,54 +16,7 @@ import matplotlib
 # Written by Ivan Milic (CU/LASP/NSO, now KIS) and C. Osborne (U Glasgow)
 # The code starts around line ~ 150
 
-#-------------------------------------------
-# Short characteristics formal solver for given s, op, em, boundary - more along the ray
-# formulation than before. The integration should work both ways. 
-#@jit(nopython=True)
-'''def delo_order_0(s, op, em, I_boundary):
 
-    ND = len(s)
-
-    I = np.zeros(ND) # intensity
-    L = np.zeros(ND) # local operator - perhaps unneeded 
-    
-    I[ND-1] = I_boundary
-    
-    ds = -(s[1:] - s[:-1]) # Should be positive, keep in mind it has ND-1 elements
-
-    dt = ds * 0.5 * (op[1:,0,0] + op[:-1,0,0]) # ND-1 elements
-
-    tau = np.zeros(ND)
-    tau[1:] = np.cumsum(dt)
-
-    sf = em / op[:,0,0]
-
-    kf = op[:,:,:] / op[:,0,0] # Brute force fancy K
-    kf = [:,0,0] = 0.0
-    kf = [:,1,1] = 0.0
-    kf = [:,2,2] = 0.0
-    kf = [:,3,3] = 0.0
-
-    omexpt = np.zeros(ND)
-    omexpt[:-1] = -np.expm1(-dt)
-    expt = 1.0-omexpt
-
-    # Now you have Id = Id+1 * np.exp(-dt) + (1-np.exp(-dt)) * ssf
-
-    # That turns into A I = b where A is a 4x4 matrix, I is intensity and b is rhs similar to the scalar case
-
-    ones = np.diag(np.ones(4))
-
-    A = ones[None,:,:] + kf * omexpt
-    b = 
-
-    # Each S will contribute to the emergent intensity as: Sd * (1-exp t_d) * exp-(tt), where tt the distance to the top
-
-    l_top = omexpt * np.exp(-tau)
-
-    I = np.sum(l_top * sf)
-
-    return I'''
 
 def sc_order_0(s, op, em, I_boundary):
 
@@ -237,6 +190,7 @@ def calc_anisotropy(tau,mu,wmu,profile,wx,S):
 
 @jit(nopython=True)
 def one_full_fs(tau,S,mu,profile,boundary):
+    # By one one_full_fs we mean: return the intensity at the top, given S and other parameters...
 
     NL = profile.shape[0]
     I = np.zeros(NL)
@@ -253,3 +207,52 @@ op = np.exp(-s/200)
 em = op
 
 I = sc_order_0(s, op, em, 1.0)
+
+#-------------------------------------------
+# Short characteristics formal solver for given s, op, em, boundary - more along the ray
+# formulation than before. The integration should work both ways. 
+#@jit(nopython=True)
+'''def delo_order_0(s, op, em, I_boundary):
+
+    ND = len(s)
+
+    I = np.zeros(ND) # intensity
+    L = np.zeros(ND) # local operator - perhaps unneeded 
+    
+    I[ND-1] = I_boundary
+    
+    ds = -(s[1:] - s[:-1]) # Should be positive, keep in mind it has ND-1 elements
+
+    dt = ds * 0.5 * (op[1:,0,0] + op[:-1,0,0]) # ND-1 elements
+
+    tau = np.zeros(ND)
+    tau[1:] = np.cumsum(dt)
+
+    sf = em / op[:,0,0]
+
+    kf = op[:,:,:] / op[:,0,0] # Brute force fancy K
+    kf = [:,0,0] = 0.0
+    kf = [:,1,1] = 0.0
+    kf = [:,2,2] = 0.0
+    kf = [:,3,3] = 0.0
+
+    omexpt = np.zeros(ND)
+    omexpt[:-1] = -np.expm1(-dt)
+    expt = 1.0-omexpt
+
+    # Now you have Id = Id+1 * np.exp(-dt) + (1-np.exp(-dt)) * ssf
+
+    # That turns into A I = b where A is a 4x4 matrix, I is intensity and b is rhs similar to the scalar case
+
+    ones = np.diag(np.ones(4))
+
+    A = ones[None,:,:] + kf * omexpt
+    b = 
+
+    # Each S will contribute to the emergent intensity as: Sd * (1-exp t_d) * exp-(tt), where tt the distance to the top
+
+    l_top = omexpt * np.exp(-tau)
+
+    I = np.sum(l_top * sf)
+
+    return I'''
